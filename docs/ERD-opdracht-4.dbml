@@ -1,0 +1,214 @@
+Project jamin_opdracht2 {
+  database_type: 'MySQL'
+  Note: 'Schema afgestemd op db/createscript.sql, Laravel-migraties, app/Models en de live MySQL-structuur.'
+}
+
+Table Product {
+  Id int unsigned [pk, increment, not null]
+  Naam varchar(100) [not null]
+  Barcode char(13) [not null]
+  IsActief bit(1) [not null, default: "b'1'"]
+  Opmerking varchar(250) [null]
+  DatumAangemaakt datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  DatumGewijzigd datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'ON UPDATE CURRENT_TIMESTAMP(6)']
+
+  indexes {
+    Barcode [unique, name: 'UQ_Product_Barcode']
+  }
+}
+
+Table Allergeen {
+  Id int unsigned [pk, increment, not null]
+  Naam varchar(100) [not null]
+  Omschrijving varchar(250) [not null]
+  IsActief bit(1) [not null, default: "b'1'"]
+  Opmerking varchar(250) [null]
+  DatumAangemaakt datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  DatumGewijzigd datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'ON UPDATE CURRENT_TIMESTAMP(6)']
+}
+
+Table Contact {
+  Id int unsigned [pk, increment, not null]
+  Straatnaam varchar(100) [not null]
+  Huisnummer varchar(10) [not null]
+  Postcode varchar(7) [not null]
+  Stad varchar(100) [not null]
+  IsActief bit(1) [not null, default: "b'1'"]
+  Opmerking varchar(250) [null]
+  DatumAangemaakt datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  DatumGewijzigd datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'ON UPDATE CURRENT_TIMESTAMP(6)']
+}
+
+Table Leverancier {
+  Id int unsigned [pk, increment, not null]
+  Naam varchar(100) [not null]
+  ContactPersoon varchar(100) [not null]
+  LeverancierNummer varchar(20) [not null]
+  Mobiel varchar(20) [not null]
+  ContactId int unsigned [null]
+  IsActief bit(1) [not null, default: "b'1'"]
+  Opmerking varchar(250) [null]
+  DatumAangemaakt datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  DatumGewijzigd datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'ON UPDATE CURRENT_TIMESTAMP(6)']
+
+  indexes {
+    LeverancierNummer [unique, name: 'UQ_Leverancier_Nummer']
+  }
+}
+
+Table Magazijn {
+  Id int unsigned [pk, increment, not null]
+  ProductId int unsigned [not null, note: 'FK_Magazijn_Product']
+  VerpakkingsEenheid decimal(6,2) unsigned [not null]
+  AantalAanwezig int unsigned [null]
+  IsActief bit(1) [not null, default: "b'1'"]
+  Opmerking varchar(250) [null]
+  DatumAangemaakt datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  DatumGewijzigd datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'ON UPDATE CURRENT_TIMESTAMP(6)']
+
+  indexes {
+    ProductId [unique, name: 'UQ_Magazijn_Product']
+  }
+}
+
+Table ProductPerAllergeen {
+  Id int unsigned [pk, increment, not null]
+  ProductId int unsigned [not null, note: 'FK_ProductPerAllergeen_Product']
+  AllergeenId int unsigned [not null, note: 'FK_ProductPerAllergeen_Allergeen']
+  IsActief bit(1) [not null, default: "b'1'"]
+  Opmerking varchar(250) [null]
+  DatumAangemaakt datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  DatumGewijzigd datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'ON UPDATE CURRENT_TIMESTAMP(6)']
+
+  indexes {
+    (ProductId, AllergeenId) [unique, name: 'UQ_ProductPerAllergeen']
+  }
+}
+
+Table ProductPerLeverancier {
+  Id int unsigned [pk, increment, not null]
+  LeverancierId int unsigned [not null, note: 'FK_ProductPerLeverancier_Leverancier']
+  ProductId int unsigned [not null, note: 'FK_ProductPerLeverancier_Product']
+  DatumLevering date [not null]
+  Aantal int unsigned [not null]
+  DatumEerstVolgendeLevering date [null]
+  IsActief bit(1) [not null, default: "b'1'"]
+  Opmerking varchar(250) [null]
+  DatumAangemaakt datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`]
+  DatumGewijzigd datetime(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: 'ON UPDATE CURRENT_TIMESTAMP(6)']
+}
+
+// Tabellen uit de Laravel-migraties in dezelfde database.
+Table users {
+  id bigint unsigned [pk, increment, not null]
+  name varchar(255) [not null]
+  email varchar(255) [not null]
+  rolename varchar(255) [not null, default: 'medewerker']
+  email_verified_at timestamp [null]
+  password varchar(255) [not null]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    email [unique, name: 'users_email_unique']
+  }
+}
+
+Table password_reset_tokens {
+  email varchar(255) [pk, not null]
+  token varchar(255) [not null]
+  created_at timestamp [null]
+}
+
+Table sessions {
+  id varchar(255) [pk, not null]
+  user_id bigint [null, note: 'unsigned; indexed; intentionally no FK in migration']
+  ip_address varchar(45) [null]
+  user_agent text [null]
+  payload longtext [not null]
+  last_activity int [not null]
+
+  indexes {
+    user_id [name: 'sessions_user_id_index']
+    last_activity [name: 'sessions_last_activity_index']
+  }
+}
+
+Table cache {
+  key varchar(255) [pk, not null]
+  value mediumtext [not null]
+  expiration int [not null]
+}
+
+Table cache_locks {
+  key varchar(255) [pk, not null]
+  owner varchar(255) [not null]
+  expiration int [not null]
+}
+
+Table jobs {
+  id bigint unsigned [pk, increment, not null]
+  queue varchar(255) [not null]
+  payload longtext [not null]
+  attempts tinyint unsigned [not null]
+  reserved_at int unsigned [null]
+  available_at int unsigned [not null]
+  created_at int unsigned [not null]
+
+  indexes {
+    queue [name: 'jobs_queue_index']
+  }
+}
+
+Table job_batches {
+  id varchar(255) [pk, not null]
+  name varchar(255) [not null]
+  total_jobs int [not null]
+  pending_jobs int [not null]
+  failed_jobs int [not null]
+  failed_job_ids longtext [not null]
+  options mediumtext [null]
+  cancelled_at int [null]
+  created_at int [not null]
+  finished_at int [null]
+}
+
+Table failed_jobs {
+  id bigint [pk, increment, not null, note: 'unsigned']
+  uuid varchar(255) [not null]
+  connection text [not null]
+  queue text [not null]
+  payload longtext [not null]
+  exception longtext [not null]
+  failed_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    uuid [unique, name: 'failed_jobs_uuid_unique']
+  }
+}
+
+Table migrations {
+  id int unsigned [pk, increment, not null]
+  migration varchar(255) [not null]
+  batch int [not null]
+}
+
+Ref FK_Leverancier_Contact {
+  Leverancier.ContactId > Contact.Id
+}
+Ref FK_Magazijn_Product {
+  Magazijn.ProductId - Product.Id
+}
+Ref FK_ProductPerAllergeen_Product {
+  ProductPerAllergeen.ProductId > Product.Id
+}
+Ref FK_ProductPerAllergeen_Allergeen {
+  ProductPerAllergeen.AllergeenId > Allergeen.Id
+}
+Ref FK_ProductPerLeverancier_Leverancier {
+  ProductPerLeverancier.LeverancierId > Leverancier.Id
+}
+Ref FK_ProductPerLeverancier_Product {
+  ProductPerLeverancier.ProductId > Product.Id
+}
